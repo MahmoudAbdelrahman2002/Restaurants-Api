@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Restaurant.Application/Restaurants.Application.csproj" Id="b4caa85b-f656-476c-8685-ae3ce439decd" />
+  <Project Path="Restaurant.Domain/Restaurants.Domain.csproj" Id="102d0cb8-cc55-43dc-9526-0ba5e6119c2c" />
+  <Project Path="Restaurant.Infrastructure/Restaurants.Infrastructure.csproj" Id="50a59522-179d-4f28-aa09-9161da52ac72" />
+  <Project Path="Restaurants_API/Restaurants.API.csproj" />
+</Solution>
