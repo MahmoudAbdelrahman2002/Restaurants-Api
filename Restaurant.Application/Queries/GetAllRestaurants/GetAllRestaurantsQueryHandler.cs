@@ -10,8 +10,10 @@ public class GetAllRestaurantsQueryHandler(ILogger<GetAllRestaurantsQueryHandler
 {
    async Task<IEnumerable<RestaurantDto>> IRequestHandler<GetAllRestaurantsQuery, IEnumerable<RestaurantDto>>.Handle(GetAllRestaurantsQuery request, CancellationToken cancellationToken)
     {
-        string searchPhrase = request.SearchPhrase?.ToLower();
-        logger.LogInformation("Getting all restaurants");
+        string? searchPhrase = string.IsNullOrWhiteSpace(request.SearchPhrase)
+            ? null
+            : request.SearchPhrase.Trim();
+        logger.LogInformation("Getting all restaurants. SearchPhrase: {SearchPhrase}", searchPhrase ?? "(none)");
         var restaurants = await restaurantsRepository.GetAllRestaurantsAsync(searchPhrase);
         var restaurantDtos = mapper.Map<IEnumerable<RestaurantDto>>(restaurants);
         return restaurantDtos;

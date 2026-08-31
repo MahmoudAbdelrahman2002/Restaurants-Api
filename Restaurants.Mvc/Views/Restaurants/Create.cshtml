@@ -1,0 +1,34 @@
+@model RestaurantFormViewModel
+@{
+    ViewData["Title"] = "Add restaurant";
+}
+
+<div class="form-narrow mx-auto">
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">Owner tools</span>
+            <h1 class="mt-1 mb-1">Add restaurant</h1>
+            <p class="lead mb-0">Create a listing with its logo, then add dishes from its page.</p>
+        </div>
+        <a class="btn btn-ghost" asp-controller="Home" asp-action="Index">
+            <svg class="icon"><use href="#i-arrow-left" /></svg> Cancel
+        </a>
+    </div>
+
+    <div class="panel">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+        <form method="post" enctype="multipart/form-data">
+            <partial name="_RestaurantForm" model="Model" />
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <svg class="icon"><use href="#i-plus" /></svg> Create restaurant
+                </button>
+                <a class="btn btn-ghost" asp-controller="Home" asp-action="Index">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

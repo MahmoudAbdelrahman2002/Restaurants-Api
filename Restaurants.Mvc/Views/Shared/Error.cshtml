@@ -1,0 +1,17 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Something went wrong";
+}
+
+<div class="empty-state form-narrow mx-auto">
+    <div class="empty-state__icon"><svg class="icon icon-lg"><use href="#i-alert" /></svg></div>
+    <h3>Something went wrong</h3>
+    <p>The request could not be completed. Try again, or go back to browsing restaurants.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="form-hint">Request ID: <code>@Model.RequestId</code></p>
+    }
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">
+        <svg class="icon"><use href="#i-home" /></svg> Back to browse
+    </a>
+</div>

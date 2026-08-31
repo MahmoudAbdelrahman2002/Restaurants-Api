@@ -1,0 +1,34 @@
+<header class="nav">
+  <div class="container bar">
+    <a routerLink="/" class="brand">Restaurants</a>
+    <nav>
+      <a routerLink="/">Browse</a>
+      @if (auth.hasRole('Owner')) {
+        <a routerLink="/restaurants/new">Add restaurant</a>
+      }
+      @if (auth.hasAnyRole('Admin', 'Owner')) {
+        <a routerLink="/roles">Roles</a>
+      }
+      @if (auth.isLoggedIn()) {
+        <a routerLink="/profile">Profile</a>
+        <span class="muted">{{ auth.email() }}</span>
+        <button class="btn ghost" type="button" (click)="logout()">Sign out</button>
+      } @else {
+        <a routerLink="/login">Sign in</a>
+        <a class="btn" routerLink="/register">Register</a>
+      }
+    </nav>
+  </div>
+</header>
+
+@if (toast.message()) {
+  <div class="container">
+    <div class="banner" [class.error]="toast.kind() === 'error'" [class.ok]="toast.kind() === 'ok'" [class.info]="toast.kind() === 'info'">
+      {{ toast.message() }}
+    </div>
+  </div>
+}
+
+<main class="container page">
+  <router-outlet />
+</main>

@@ -1,0 +1,37 @@
+@model RestaurantFormViewModel
+@{
+    ViewData["Title"] = "Edit restaurant";
+}
+
+<div class="form-narrow mx-auto">
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">Owner tools</span>
+            <h1 class="mt-1 mb-1">Edit restaurant</h1>
+            <p class="lead mb-0">@Model.Name</p>
+        </div>
+        <a class="btn btn-ghost" asp-action="Details" asp-route-id="@Model.Id">
+            <svg class="icon"><use href="#i-arrow-left" /></svg> Back
+        </a>
+    </div>
+
+    <div class="app-alert" role="note">
+        <svg class="icon"><use href="#i-alert" /></svg>
+        <div class="app-alert__body">Contact email and phone are not returned by the API, so re-enter them before saving.</div>
+    </div>
+
+    <div class="panel">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+        <form method="post" enctype="multipart/form-data">
+            <partial name="_RestaurantForm" model="Model" />
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Save changes</button>
+                <a class="btn btn-ghost" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

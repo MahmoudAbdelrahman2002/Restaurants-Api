@@ -1,0 +1,26 @@
+<section>
+  <h1>Browse restaurants</h1>
+  <form class="search" [formGroup]="form" (ngSubmit)="load()">
+    <input formControlName="searchPhrase" placeholder="Search by name, description, or category" />
+    <button class="btn" type="submit">Search</button>
+  </form>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+  @if (loading()) {
+    <p class="muted">Loading restaurants…</p>
+  } @else if (!restaurants().length) {
+    <p class="muted">No restaurants found.</p>
+  } @else {
+    <div class="grid">
+      @for (restaurant of restaurants(); track restaurant.id) {
+        <article class="card restaurant" (click)="open(restaurant.id)">
+          <h2>{{ restaurant.name }}</h2>
+          <p class="muted">{{ restaurant.category }} · {{ restaurant.city || 'No city' }}</p>
+          <p>{{ restaurant.hasDelivery ? 'Delivery available' : 'No delivery' }}</p>
+        </article>
+      }
+    </div>
+  }
+</section>

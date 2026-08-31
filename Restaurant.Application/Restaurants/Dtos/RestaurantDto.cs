@@ -1,21 +1,18 @@
 ﻿using Restaurants.Application.Dishes.Dtos;
-using Restaurants.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Restaurants.Application.Restaurants.Dtos;
 
 public class RestaurantDto
 {
-
     public int Id { get; set; }
+    public string? OwnerId { get; set; }
     public string Name { get; set; }
     public string Description { get; set; }
+    public int CategoryId { get; set; }
     public string Category { get; set; }
 
     public bool HasDelivery { get; set; }
-
+    public string? LogoUrl { get; set; }
 
     public string? City { get; set; }
     public string? Street { get; set; }

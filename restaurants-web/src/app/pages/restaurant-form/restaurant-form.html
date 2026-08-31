@@ -1,0 +1,44 @@
+<section class="card" style="max-width: 640px; margin: 0 auto;">
+  <h1>{{ editId() ? 'Edit restaurant' : 'Create restaurant' }}</h1>
+  @if (editId()) {
+    <p class="muted">GET does not return contact fields. Re-enter email and phone to save.</p>
+  }
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+    <label>Name
+      <input formControlName="name" />
+    </label>
+    <label>Description
+      <textarea rows="3" formControlName="description"></textarea>
+    </label>
+    <label>Category
+      <select formControlName="category">
+        @for (category of categories; track category) {
+          <option [value]="category">{{ category }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      <input type="checkbox" formControlName="hasDelivery" />
+      Has delivery
+    </label>
+    <label>Contact email
+      <input type="email" formControlName="contactEmail" />
+    </label>
+    <label>Contact number (E.164, e.g. +12025550123)
+      <input formControlName="contactNumber" />
+    </label>
+    <label>City
+      <input formControlName="city" />
+    </label>
+    <label>Street
+      <input formControlName="street" />
+    </label>
+    <label>Postal code
+      <input formControlName="postalCode" />
+    </label>
+    <button class="btn" type="submit" [disabled]="pending()">Save</button>
+  </form>
+</section>

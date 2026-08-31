@@ -1,0 +1,141 @@
+﻿@using Restaurants.Mvc.Services
+@inject ISessionAuthService Auth
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string NavState(string name) => controller.Equals(name, StringComparison.OrdinalIgnoreCase) ? "nav-link active" : "nav-link";
+    var initial = string.IsNullOrEmpty(Auth.Email) ? "?" : Auth.Email![..1].ToUpperInvariant();
+    var isOwner = Auth.HasRole(AppRoles.Owner);
+}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Browse restaurants and menus. Owner dashboard for management." />
+    <title>@ViewData["Title"] · Restaurants</title>
+    <script>
+        (function () {
+            try {
+                var stored = localStorage.getItem("theme");
+                var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+                document.documentElement.setAttribute("data-bs-theme", stored || (prefersDark ? "dark" : "light"));
+            } catch (e) { }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <partial name="_IconSprite" />
+
+    <header class="app-nav">
+        <nav class="navbar navbar-expand-lg py-2">
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark"><svg class="icon"><use href="#i-utensils" /></svg></span>
+                    Restaurants
+                </a>
+
+                <div class="d-flex align-items-center gap-2 order-lg-3">
+                    <button type="button" class="btn theme-toggle" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode">
+                        <svg class="icon icon-sun"><use href="#i-sun" /></svg>
+                        <svg class="icon icon-moon"><use href="#i-moon" /></svg>
+                    </button>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                            aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
+
+                <div class="collapse navbar-collapse order-lg-2" id="mainNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1 mt-3 mt-lg-0">
+                        <li class="nav-item">
+                            <a class="@NavState("Home")" asp-controller="Home" asp-action="Index">
+                                <svg class="icon"><use href="#i-list" /></svg> Browse
+                            </a>
+                        </li>
+                        @if (isOwner)
+                        {
+                            <li class="nav-item">
+                                <a class="@NavState("Restaurants")" asp-controller="Restaurants" asp-action="Create">
+                                    <svg class="icon"><use href="#i-plus" /></svg> Add restaurant
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="@NavState("Categories")" asp-controller="Categories" asp-action="Index">
+                                    <svg class="icon"><use href="#i-tag" /></svg> Categories
+                                </a>
+                            </li>
+                        }
+                    </ul>
+
+                    <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 pb-3 pb-lg-0">
+                        @if (isOwner)
+                        {
+                            <div class="user-chip">
+                                <span class="avatar">@initial</span>
+                                <span class="user-chip__meta">
+                                    <span class="user-chip__email">@Auth.Email</span>
+                                    <span class="chip chip-role chip-brand">Owner</span>
+                                </span>
+                            </div>
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-soft btn-sm w-100">
+                                    <svg class="icon"><use href="#i-logout" /></svg> Sign out
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Login">
+                                <svg class="icon"><use href="#i-shield" /></svg> Dashboard
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="py-4 py-lg-5">
+        <div class="container">
+            @if (TempData["Ok"] is string ok)
+            {
+                <div class="app-alert app-alert-success" role="status" data-auto-dismiss>
+                    <svg class="icon"><use href="#i-check-circle" /></svg>
+                    <div class="app-alert__body">@ok</div>
+                    <button type="button" class="btn-close" data-dismiss-alert aria-label="Dismiss"></button>
+                </div>
+            }
+            @if (TempData["Error"] is string err)
+            {
+                <div class="app-alert app-alert-danger" role="alert">
+                    <svg class="icon"><use href="#i-alert" /></svg>
+                    <div class="app-alert__body">@err</div>
+                    <button type="button" class="btn-close" data-dismiss-alert aria-label="Dismiss"></button>
+                </div>
+            }
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="app-footer">
+        <div class="container d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
+            <span>&copy; @DateTime.Now.Year Restaurants</span>
+            <span class="d-flex align-items-center gap-3">
+                <a asp-controller="Home" asp-action="Index">Browse</a>
+                <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+            </span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

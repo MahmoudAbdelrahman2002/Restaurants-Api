@@ -17,6 +17,7 @@ public static class ServiceCollectionExtensions
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(assembly));
         services.AddAutoMapper(assembly);
         services.AddValidatorsFromAssembly(assembly)
+            .AddFluentValidationAutoValidation()
             .AddFluentValidationClientsideAdapters();
         services.AddScoped<IUserContext, UserContext>();
         services.AddHttpContextAccessor();

@@ -24,6 +24,15 @@ public class DishRepository(RestaurantDbContext dbContext) : IDishRepository
 
     }
 
+    public async Task<bool> NameExistsInRestaurantAsync(int restaurantId, string name, int? excludeDishId = null)
+    {
+        var normalized = name.Trim();
+        return await dbContext.Dishes.AnyAsync(d =>
+            d.RestaurantId == restaurantId
+            && d.Name.ToLower() == normalized.ToLower()
+            && (excludeDishId == null || d.Id != excludeDishId));
+    }
+
     public async Task<int> CreateDishAsync(Dish dish)
     {
         dbContext.Dishes.Add(dish);

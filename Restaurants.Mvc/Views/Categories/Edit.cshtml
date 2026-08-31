@@ -1,0 +1,33 @@
+@model CategoryFormViewModel
+@{
+    ViewData["Title"] = "Edit category";
+}
+
+<div class="form-narrow mx-auto">
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">Owner tools</span>
+            <h1 class="mt-1 mb-1">Edit category</h1>
+        </div>
+        <a class="btn btn-ghost" asp-action="Index">
+            <svg class="icon"><use href="#i-arrow-left" /></svg> Back
+        </a>
+    </div>
+
+    <div class="panel">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+        <form method="post">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Save changes</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

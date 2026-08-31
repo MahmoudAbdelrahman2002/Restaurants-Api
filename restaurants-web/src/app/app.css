@@ -1,0 +1,31 @@
+.nav {
+  background: #1c1917;
+  color: #fafaf9;
+  margin-bottom: 1.5rem;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 64px;
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+nav a { color: #e7e5e4; }
+
+.page {
+  padding-bottom: 3rem;
+}

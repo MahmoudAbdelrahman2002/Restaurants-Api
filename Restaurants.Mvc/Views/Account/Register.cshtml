@@ -1,0 +1,40 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Create account";
+}
+
+<div class="auth-shell">
+    <div class="text-center mb-4">
+        <span class="brand-mark mx-auto mb-3"><svg class="icon"><use href="#i-utensils" /></svg></span>
+        <h1 class="mb-1">Create your account</h1>
+        <p class="lead mb-0">New accounts start with the <strong>User</strong> role. An Owner can later grant Admin or Owner.</p>
+    </div>
+
+    <div class="panel">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+        <form asp-action="Register" method="post">
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="email" placeholder="you@example.com" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" type="password" class="form-control" autocomplete="new-password" placeholder="At least 6 characters" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+                <span class="form-hint">Identity requires an uppercase letter, a digit, and a symbol.</span>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">
+                Create account <svg class="icon"><use href="#i-arrow-right" /></svg>
+            </button>
+        </form>
+    </div>
+
+    <p class="text-center form-hint mt-3 mb-0">
+        Already registered? <a asp-action="Login">Sign in</a>
+    </p>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

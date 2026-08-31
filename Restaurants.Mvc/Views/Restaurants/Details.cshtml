@@ -1,0 +1,215 @@
+@model RestaurantDetailsViewModel
+@{
+    var r = Model.Restaurant;
+    ViewData["Title"] = r.Name;
+    var address = string.Join(", ", new[] { r.Street, r.City, r.PostalCode }.Where(p => !string.IsNullOrWhiteSpace(p)));
+}
+
+<a class="btn btn-ghost btn-sm mb-3" asp-controller="Home" asp-action="Index">
+    <svg class="icon"><use href="#i-arrow-left" /></svg> Back to browse
+</a>
+
+<section class="detail-hero">
+    <div class="detail-hero__banner" data-category="@r.Category"
+         @if (!string.IsNullOrEmpty(r.LogoUrl))
+         {
+             <text>style="--logo-url: url('@r.LogoUrl')"</text>
+         }>
+        @if (!string.IsNullOrEmpty(r.LogoUrl))
+        {
+            <div class="detail-hero__banner-photo" aria-hidden="true"></div>
+        }
+    </div>
+    <div class="detail-hero__body">
+        <div class="detail-hero__intro">
+            @if (!string.IsNullOrEmpty(r.LogoUrl))
+            {
+                <img class="detail-hero__logo detail-hero__logo--photo" src="@r.LogoUrl" alt="@r.Name logo" />
+            }
+            else
+            {
+                <div class="detail-hero__logo">@(string.IsNullOrEmpty(r.Name) ? "?" : r.Name[..1].ToUpperInvariant())</div>
+            }
+            <h1 class="mb-2">@r.Name</h1>
+            <div class="stack-sm">
+                <span class="chip chip-brand"><svg class="icon"><use href="#i-tag" /></svg> @r.Category</span>
+                @if (r.HasDelivery)
+                {
+                    <span class="chip chip-accent"><svg class="icon"><use href="#i-truck" /></svg> Delivery available</span>
+                }
+                else
+                {
+                    <span class="chip">Dine-in only</span>
+                }
+                <span class="chip"><svg class="icon"><use href="#i-utensils" /></svg> @r.Dishes.Count dishes</span>
+            </div>
+        </div>
+
+        @if (Model.CanManage)
+        {
+            <div class="stack-sm">
+                <a class="btn btn-soft" asp-action="Edit" asp-route-id="@r.Id">
+                    <svg class="icon"><use href="#i-pencil" /></svg> Edit
+                </a>
+                <form asp-action="Delete" asp-route-id="@r.Id" method="post" data-confirm="Delete @r.Name permanently?">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger w-100">
+                        <svg class="icon"><use href="#i-trash" /></svg> Delete
+                    </button>
+                </form>
+            </div>
+        }
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="panel">
+            <span class="eyebrow">About</span>
+            <p class="mb-0 mt-2">@(string.IsNullOrWhiteSpace(r.Description) ? "No description provided." : r.Description)</p>
+        </div>
+
+        <div class="panel">
+            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+                <span class="eyebrow">Menu</span>
+                @if (Model.CanManage && r.Dishes.Any())
+                {
+                    <form asp-action="DeleteAllDishes" asp-route-id="@r.Id" method="post" data-confirm="Delete ALL dishes from this menu?">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <svg class="icon"><use href="#i-trash" /></svg> Clear menu
+                        </button>
+                    </form>
+                }
+            </div>
+
+            @if (!r.Dishes.Any())
+            {
+                <p class="form-hint mb-0">No dishes yet.@(Model.CanManage ? " Use the form on the right to add the first one." : "")</p>
+            }
+            else
+            {
+                <ul class="dish-list">
+                    @foreach (var dish in r.Dishes)
+                    {
+                        <li class="dish-item">
+                            @if (!string.IsNullOrEmpty(dish.PhotoUrl))
+                            {
+                                <img class="dish-item__photo" src="@dish.PhotoUrl" alt="@dish.Name" />
+                            }
+                            else
+                            {
+                                <span class="dish-item__photo dish-item__photo--empty" aria-hidden="true">
+                                    <svg class="icon"><use href="#i-utensils" /></svg>
+                                </span>
+                            }
+                            <div class="dish-item__body">
+                                <div class="dish-item__name">@dish.Name</div>
+                                <div class="dish-item__desc">
+                                    @dish.Description
+                                    @if (dish.KiloCalories is not null)
+                                    {
+                                        <span class="ms-1"><svg class="icon"><use href="#i-flame" /></svg> @dish.KiloCalories kcal</span>
+                                    }
+                                </div>
+                                @if (Model.CanManage)
+                                {
+                                    <form asp-action="UploadDishPhoto" asp-route-id="@r.Id" asp-route-dishId="@dish.Id"
+                                          method="post" enctype="multipart/form-data" class="dish-item__upload mt-2">
+                                        @Html.AntiForgeryToken()
+                                        <input type="file" name="file" accept="image/*" class="form-control form-control-sm" aria-label="Dish photo for @dish.Name" />
+                                        <button class="btn btn-ghost btn-sm" type="submit" title="Upload photo">
+                                            <svg class="icon"><use href="#i-upload" /></svg>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                            <div class="dish-item__aside">
+                                <span class="dish-item__price">@dish.Price.ToString("0.00")</span>
+                                @if (Model.CanManage)
+                                {
+                                    <form asp-action="DeleteDish" asp-route-id="@r.Id" asp-route-dishId="@dish.Id"
+                                          method="post" data-confirm="Delete @dish.Name from the menu?">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-ghost btn-sm text-danger" title="Delete dish">
+                                            <svg class="icon"><use href="#i-trash" /></svg>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="sticky-side">
+            <div class="panel">
+                <span class="eyebrow">Details</span>
+                <ul class="info-list mt-2">
+                    <li>
+                        <svg class="icon"><use href="#i-map-pin" /></svg>
+                        <span>@(string.IsNullOrWhiteSpace(address) ? "Address not set" : address)</span>
+                    </li>
+                    <li>
+                        <svg class="icon"><use href="#i-tag" /></svg>
+                        <span>@r.Category</span>
+                    </li>
+                    <li>
+                        <svg class="icon"><use href="#i-truck" /></svg>
+                        <span>@(r.HasDelivery ? "Delivery available" : "No delivery")</span>
+                    </li>
+                </ul>
+            </div>
+
+            @if (Model.CanManage)
+            {
+                <div class="panel">
+                    <span class="eyebrow">Logo</span>
+                    <form asp-action="UploadLogo" asp-route-id="@r.Id" method="post" enctype="multipart/form-data" class="mt-2">
+                        @Html.AntiForgeryToken()
+                        <label class="form-label" for="logoFile">Upload an image</label>
+                        <input type="file" id="logoFile" name="file" accept="image/*" class="form-control mb-2" />
+                        <button class="btn btn-primary btn-sm w-100" type="submit">
+                            <svg class="icon"><use href="#i-upload" /></svg> Upload logo
+                        </button>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <span class="eyebrow">Add dish</span>
+                    <form asp-action="AddDish" asp-route-id="@r.Id" method="post" enctype="multipart/form-data" class="row g-2 mt-1">
+                        @Html.AntiForgeryToken()
+                        <div class="col-12">
+                            <label asp-for="NewDish.Name" class="form-label">Name</label>
+                            <input asp-for="NewDish.Name" class="form-control" placeholder="Margherita" />
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="NewDish.Description" class="form-label">Description</label>
+                            <input asp-for="NewDish.Description" class="form-control" placeholder="Tomato, mozzarella, basil" />
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="NewDish.Price" class="form-label">Price</label>
+                            <input asp-for="NewDish.Price" class="form-control" placeholder="9.50" />
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="NewDish.KiloCalories" class="form-label">Kcal</label>
+                            <input asp-for="NewDish.KiloCalories" class="form-control" placeholder="720" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="dishPhoto">Photo <span class="form-hint">— optional</span></label>
+                            <input type="file" id="dishPhoto" name="photo" accept="image/*" class="form-control" />
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary btn-sm w-100">
+                                <svg class="icon"><use href="#i-plus" /></svg> Add dish
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+</div>

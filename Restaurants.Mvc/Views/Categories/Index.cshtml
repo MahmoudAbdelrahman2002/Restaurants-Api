@@ -1,0 +1,47 @@
+@model List<CategoryDto>
+@{
+    ViewData["Title"] = "Categories";
+}
+
+<div class="form-narrow mx-auto">
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">Owner tools</span>
+            <h1 class="mt-1 mb-1">Categories</h1>
+            <p class="lead mb-0">Manage cuisine categories assigned to restaurants.</p>
+        </div>
+        <a class="btn btn-primary" asp-action="Create">
+            <svg class="icon"><use href="#i-plus" /></svg> Add category
+        </a>
+    </div>
+
+    <div class="panel">
+        @if (!Model.Any())
+        {
+            <p class="form-hint mb-0">No categories yet. Add the first one.</p>
+        }
+        else
+        {
+            <ul class="dish-list">
+                @foreach (var c in Model)
+                {
+                    <li class="dish-item">
+                        <div class="dish-item__body">
+                            <div class="dish-item__name">@c.Name</div>
+                        </div>
+                        <div class="dish-item__aside">
+                            <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@c.Id">Edit</a>
+                            <form asp-action="Delete" asp-route-id="@c.Id" method="post"
+                                  data-confirm="Delete category @c.Name?">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-ghost btn-sm text-danger" title="Delete">
+                                    <svg class="icon"><use href="#i-trash" /></svg>
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>

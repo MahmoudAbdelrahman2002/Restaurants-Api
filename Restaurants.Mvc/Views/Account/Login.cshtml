@@ -1,0 +1,40 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Owner dashboard";
+}
+
+<div class="auth-shell">
+    <div class="text-center mb-4">
+        <span class="brand-mark mx-auto mb-3"><svg class="icon"><use href="#i-utensils" /></svg></span>
+        <h1 class="mb-1">Owner dashboard</h1>
+        <p class="lead mb-0">Sign in with the seeded Owner account to manage restaurants and menus. Guests can browse without an account.</p>
+    </div>
+
+    <div class="panel">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+        <form asp-action="Login" method="post">
+            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="email" placeholder="mwahi@restaurants.com" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" type="password" class="form-control" autocomplete="current-password" placeholder="••••••••" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">
+                Open dashboard <svg class="icon"><use href="#i-arrow-right" /></svg>
+            </button>
+        </form>
+    </div>
+
+    <p class="text-center form-hint mt-3 mb-0">
+        <a asp-controller="Home" asp-action="Index">← Back to browse</a>
+    </p>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

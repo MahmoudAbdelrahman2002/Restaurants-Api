@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Net.Sockets;
-using System.Text;
+﻿using System.Net.Sockets;
 
 namespace Restaurants.Domain.Entities
 {
@@ -10,7 +7,9 @@ namespace Restaurants.Domain.Entities
         public int Id { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
-        public string Category { get; set; }
+
+        public int CategoryId { get; set; }
+        public Category? Category { get; set; }
 
         public bool HasDelivery { get; set; }
 
@@ -23,11 +22,6 @@ namespace Restaurants.Domain.Entities
 
         public User? Owner { get; set; }=default!;
         public string? OwnerId { get; set; }=default!;
-
-
-
-
-
-
+        public string? LogoUrl { get; set; }
     }
 }

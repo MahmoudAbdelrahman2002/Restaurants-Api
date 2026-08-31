@@ -1,14 +1,13 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Restaurants.Application.Command.CreateRestaurant;
 using Restaurants.Application.Command.DeleteRestaurant;
 using Restaurants.Application.Command.UpdateRestaurant;
+using Restaurants.Application.Command.UploadRestaurantLogo;
 using Restaurants.Application.Queries.GetAllRestaurants;
 using Restaurants.Application.Queries.GetRestaurantById;
-using Restaurants.Application.Restaurants;
-using Restaurants.Application.Restaurants.Dtos;
+using Restaurants.Domain.Constans;
 
 namespace Restaurants.API.Controllers;
 
@@ -17,7 +16,6 @@ namespace Restaurants.API.Controllers;
 [Authorize]
 public class RestaurantsController(IMediator mediator) : ControllerBase
 {
-    // Controller actions would go here
     [HttpGet]
     [AllowAnonymous]
     public async Task<IActionResult> GetAll([FromQuery] GetAllRestaurantsQuery query)
@@ -25,8 +23,10 @@ public class RestaurantsController(IMediator mediator) : ControllerBase
         var restaurants = await mediator.Send(query);
         return Ok(restaurants);
     }
+
     [HttpGet("{id}")]
-    public async Task<IActionResult> GetRestaurant(int id) 
+    [AllowAnonymous]
+    public async Task<IActionResult> GetRestaurant(int id)
     {
         var restaurant = await mediator.Send(new GetRestaurantByIdQuery { Id = id });
         if (restaurant == null)
@@ -34,15 +34,18 @@ public class RestaurantsController(IMediator mediator) : ControllerBase
             return NotFound();
         }
         return Ok(restaurant);
-
     }
+
     [HttpPost]
+    [Authorize(Roles = UserRoles.Owner)]
     public async Task<IActionResult> CreateRestaurant([FromBody] CreateRestaurantCommand request)
     {
         var createdRestaurantId = await mediator.Send(request);
         return CreatedAtAction(nameof(GetRestaurant), new { id = createdRestaurantId }, null);
     }
+
     [HttpDelete("{id}")]
+    [Authorize(Roles = UserRoles.Owner)]
     public async Task<IActionResult> DeleteRestaurant(int id)
     {
         var result = await mediator.Send(new DeleteRestaurantCommand(id));
@@ -52,7 +55,9 @@ public class RestaurantsController(IMediator mediator) : ControllerBase
         }
         return NoContent();
     }
+
     [HttpPut("{id}")]
+    [Authorize(Roles = UserRoles.Owner)]
     public async Task<IActionResult> UpdateRestaurant(int id, [FromBody] UpdateRestaurantCommand command)
     {
         if (id != command.Id)
@@ -69,5 +74,18 @@ public class RestaurantsController(IMediator mediator) : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("{id}/logo")]
+    [Authorize(Roles = UserRoles.Owner)]
+    public async Task<IActionResult> UploadLogo([FromRoute] int id, IFormFile file)
+    {
+        using var stream = file.OpenReadStream();
+        var command = new UploadRestaurantLogoCommand()
+        {
+            RestaurantId = id,
+            FileName = file.FileName,
+            File = stream
+        };
+        await mediator.Send(command);
+        return NoContent();
+    }
 }
-

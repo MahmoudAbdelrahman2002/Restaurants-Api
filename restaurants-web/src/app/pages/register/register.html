@@ -1,0 +1,17 @@
+<section class="card" style="max-width: 420px; margin: 2rem auto;">
+  <h1>Register</h1>
+  <p class="muted">Registration does not assign a role. You can browse after signing in.</p>
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+    <label>Email
+      <input type="email" formControlName="email" autocomplete="email" />
+    </label>
+    <label>Password
+      <input type="password" formControlName="password" autocomplete="new-password" />
+    </label>
+    <button class="btn" type="submit" [disabled]="pending()">Create account</button>
+  </form>
+  <p>Already registered? <a routerLink="/login">Sign in</a></p>
+</section>

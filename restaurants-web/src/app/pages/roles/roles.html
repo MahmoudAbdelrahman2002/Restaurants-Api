@@ -1,0 +1,23 @@
+<section class="card" style="max-width: 520px; margin: 0 auto;">
+  <h1>Assign roles</h1>
+  <p class="muted">Role names are case-sensitive: Admin, Owner, User.</p>
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+  <form class="form" [formGroup]="form">
+    <label>User email
+      <input type="email" formControlName="userEmail" />
+    </label>
+    <label>Role
+      <select formControlName="roleName">
+        @for (role of roles; track role) {
+          <option [value]="role">{{ role }}</option>
+        }
+      </select>
+    </label>
+    <div style="display:flex; gap: 0.5rem;">
+      <button class="btn" type="button" (click)="assign()">Assign</button>
+      <button class="btn secondary" type="button" (click)="unassign()">Unassign</button>
+    </div>
+  </form>
+</section>

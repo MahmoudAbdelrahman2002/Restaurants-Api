@@ -1,0 +1,62 @@
+@model RestaurantFormViewModel
+
+<div class="row g-3">
+    <div class="col-12">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" placeholder="Trattoria Milano" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3" placeholder="What makes this place special?"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="CategoryId" class="form-label">Category</label>
+        <select asp-for="CategoryId" class="form-select">
+            <option value="">Select category…</option>
+            @if (ViewBag.Categories is IEnumerable<CategoryDto> categories)
+            {
+                foreach (var c in categories)
+                {
+                    <option value="@c.Id">@c.Name</option>
+                }
+            }
+        </select>
+        <span asp-validation-for="CategoryId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 d-flex align-items-end">
+        <div class="form-check form-switch pb-2">
+            <input asp-for="HasDelivery" class="form-check-input" role="switch" />
+            <label asp-for="HasDelivery" class="form-check-label ms-1">Offers delivery</label>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ContactEmail" class="form-label"></label>
+        <input asp-for="ContactEmail" class="form-control" placeholder="hello@restaurant.com" />
+        <span asp-validation-for="ContactEmail" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ContactNumber" class="form-label"></label>
+        <input asp-for="ContactNumber" class="form-control" placeholder="+12025550123" />
+        <span asp-validation-for="ContactNumber" class="text-danger"></span>
+        <span class="form-hint">International format, digits only after the plus.</span>
+    </div>
+    <div class="col-md-5">
+        <label asp-for="City" class="form-label"></label>
+        <input asp-for="City" class="form-control" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Street" class="form-label"></label>
+        <input asp-for="Street" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="PostalCode" class="form-label">Postal code</label>
+        <input asp-for="PostalCode" class="form-control" />
+    </div>
+    <div class="col-12">
+        <label class="form-label" for="logo">Logo <span class="form-hint">— optional</span></label>
+        <input type="file" id="logo" name="logo" accept="image/*" class="form-control" />
+        <span class="form-hint">PNG, JPG, WEBP or GIF up to 5 MB. You can change it later from the restaurant page.</span>
+    </div>
+</div>
